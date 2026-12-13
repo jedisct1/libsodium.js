@@ -509,9 +509,9 @@
     // Memory management
     //
     // AllocatedBuf: address allocated using _malloc() + length
-    function AllocatedBuf(length) {
+    function AllocatedBuf(length, pool) {
       this.length = length;
-      this.address = _malloc(length);
+      this.address = _malloc(length, pool);
     }
 
     // Copy the content of a AllocatedBuf (_malloc()'d memory) into a Uint8Array
@@ -523,7 +523,7 @@
     };
 
     function _malloc_pool_buf(pool, size) {
-      var buf = new AllocatedBuf(size);
+      var buf = new AllocatedBuf(size, pool);
       pool.push(buf);
       return buf;
     }
@@ -534,9 +534,10 @@
       return buf.address;
     }
 
-    function _malloc(length) {
+    function _malloc(length, pool) {
       var result = libsodium._malloc(length);
       if (result === 0) {
+        _free_pool(pool);
         throw {
           message: "_malloc() failed",
           length: length
@@ -547,8 +548,8 @@
 
     var _state_addresses = new Map();
 
-    function _malloc_state_address(size) {
-      var buf = new AllocatedBuf(size);
+    function _malloc_state_address(pool, size) {
+      var buf = new AllocatedBuf(size, pool);
       _state_addresses.set(buf.address, buf);
       return buf.address;
     }

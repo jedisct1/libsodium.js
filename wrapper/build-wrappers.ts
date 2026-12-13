@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { isStateType } from "./shared-types.ts";
 import type {
 	Constant,
 	FunctionSymbol,
@@ -152,6 +153,9 @@ class WrapperBuilder {
 
 	private buildReturnLogic(symbol: FunctionSymbol): string[] {
 		const lines: string[] = [];
+		const freeStates = (symbol.outputs ?? [])
+			.filter((output) => isStateType(output.type))
+			.map((output) => `_free_state_address(${output.name}_address);`);
 
 		if (symbol.assert_retval !== undefined) {
 			const assert = symbol.assert_retval[0];
@@ -162,10 +166,11 @@ class WrapperBuilder {
 
 			if (symbol.return !== undefined) {
 				lines.push(`if ((${target}) ${assert.condition}) {`);
-				lines.push(`\tvar ret = ${symbol.return};`);
-				lines.push("\t_free_pool(address_pool);");
-				lines.push("\treturn ret;");
+				lines.push(
+					...this.indent(this.returnAndFreePool(symbol.return, freeStates), 1),
+				);
 				lines.push("}");
+				lines.push(...freeStates);
 				lines.push(
 					`_free_and_throw_error(address_pool, "${assert.or_else_throw}");`,
 				);
@@ -179,9 +184,7 @@ class WrapperBuilder {
 			}
 		} else if (symbol.return !== undefined) {
 			lines.push(this.ensureSemicolon(symbol.target!));
-			lines.push(`var ret = (${symbol.return});`);
-			lines.push("_free_pool(address_pool);");
-			lines.push("return ret;");
+			lines.push(...this.returnAndFreePool(symbol.return, freeStates));
 		} else {
 			lines.push(this.ensureSemicolon(symbol.target!));
 		}
@@ -286,6 +289,20 @@ class WrapperBuilder {
 			.join(values.exports)
 			.split("/*{{libsodium}}*/")
 			.join(values.libsodium);
+	}
+
+	// Formatting the result can throw (e.g. "text" output on bytes that are not valid UTF-8).
+	// The pool still has to be wiped, and a state the caller never received has to be released.
+	private returnAndFreePool(
+		expression: string,
+		freeStates: string[],
+	): string[] {
+		const lines = ["try {", `  return (${expression});`];
+		if (freeStates.length > 0) {
+			lines.push("} catch (e) {", ...this.indent(freeStates, 1), "  throw e;");
+		}
+		lines.push("} finally {", "  _free_pool(address_pool);", "}");
+		return lines;
 	}
 
 	private indent(lines: string[], count: number): string[] {
