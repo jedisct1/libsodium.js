@@ -298,7 +298,8 @@ class WrapperBuilder {
 		freeStates: string[],
 	): string[] {
 		const lines = ["try {", `  return (${expression});`];
-		if (freeStates.length > 0) {
+		const canThrow = !/^\w+$/.test(expression);
+		if (canThrow && freeStates.length > 0) {
 			lines.push("} catch (e) {", ...this.indent(freeStates, 1), "  throw e;");
 		}
 		lines.push("} finally {", "  _free_pool(address_pool);", "}");

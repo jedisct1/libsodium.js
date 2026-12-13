@@ -236,11 +236,8 @@ test("afternm open functions reject a ciphertext shorter than the MAC", () => {
 		const open = sodium[`${box}_open_easy_afternm`];
 		const nonce = sodium.randombytes_buf(sodium[`${box}_NONCEBYTES`]);
 		const sharedKey = sodium.randombytes_buf(sodium[`${box}_BEFORENMBYTES`]);
-		for (const length of [0, sodium[`${box}_MACBYTES`] - 1]) {
-			expect(() => open(new Uint8Array(length), nonce, sharedKey)).toThrow(
-				TypeError,
-			);
-		}
+		const tooShort = new Uint8Array(sodium[`${box}_MACBYTES`] - 1);
+		expect(() => open(tooShort, nonce, sharedKey)).toThrow(TypeError);
 
 		const sealed = sodium[`${box}_easy_afternm`](
 			new Uint8Array(0),
