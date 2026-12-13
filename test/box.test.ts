@@ -230,3 +230,65 @@ test("crypto_box_detached with random binary data", () => {
 
 	expect(decrypted).toEqual(message);
 });
+
+test("crypto_box_open_easy_afternm rejects a ciphertext shorter than the MAC", () => {
+	const nonce = sodium.randombytes_buf(sodium.crypto_box_NONCEBYTES);
+	const sharedKey = sodium.randombytes_buf(sodium.crypto_box_BEFORENMBYTES);
+	for (const length of [0, 1, sodium.crypto_box_MACBYTES - 1]) {
+		expect(() => {
+			sodium.crypto_box_open_easy_afternm(
+				new Uint8Array(length),
+				nonce,
+				sharedKey,
+			);
+		}).toThrow(TypeError);
+	}
+
+	const sealed = sodium.crypto_box_easy_afternm(
+		new Uint8Array(0),
+		nonce,
+		sharedKey,
+	);
+	expect(sealed.length).toBe(sodium.crypto_box_MACBYTES);
+	expect(
+		sodium.crypto_box_open_easy_afternm(sealed, nonce, sharedKey).length,
+	).toBe(0);
+});
+
+test("crypto_box_curve25519xchacha20poly1305_open_easy_afternm rejects a ciphertext shorter than the MAC", () => {
+	const nonce = sodium.randombytes_buf(
+		sodium.crypto_box_curve25519xchacha20poly1305_NONCEBYTES,
+	);
+	const sharedKey = sodium.randombytes_buf(
+		sodium.crypto_box_curve25519xchacha20poly1305_BEFORENMBYTES,
+	);
+	for (const length of [
+		0,
+		1,
+		sodium.crypto_box_curve25519xchacha20poly1305_MACBYTES - 1,
+	]) {
+		expect(() => {
+			sodium.crypto_box_curve25519xchacha20poly1305_open_easy_afternm(
+				new Uint8Array(length),
+				nonce,
+				sharedKey,
+			);
+		}).toThrow(TypeError);
+	}
+
+	const sealed = sodium.crypto_box_curve25519xchacha20poly1305_easy_afternm(
+		new Uint8Array(0),
+		nonce,
+		sharedKey,
+	);
+	expect(sealed.length).toBe(
+		sodium.crypto_box_curve25519xchacha20poly1305_MACBYTES,
+	);
+	expect(
+		sodium.crypto_box_curve25519xchacha20poly1305_open_easy_afternm(
+			sealed,
+			nonce,
+			sharedKey,
+		).length,
+	).toBe(0);
+});

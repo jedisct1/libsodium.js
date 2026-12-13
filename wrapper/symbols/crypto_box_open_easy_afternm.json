@@ -4,8 +4,8 @@
   "inputs": [
     {
       "name": "ciphertext",
-      "type": "unsized_buf",
-      "length": "libsodium._crypto_box_macbytes()"
+      "type": "minsized_buf",
+      "min_length": "libsodium._crypto_box_macbytes()"
     },
     {
       "name": "nonce",
