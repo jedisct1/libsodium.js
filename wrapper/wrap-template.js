@@ -548,8 +548,9 @@
 
     var _state_addresses = new Map();
 
-    function _malloc_state_address(pool, size) {
+    function _malloc_state_address(pool, size, kind) {
       var buf = new AllocatedBuf(size, pool);
+      buf.kind = kind;
       _state_addresses.set(buf.address, buf);
       return buf.address;
     }
@@ -606,10 +607,17 @@
       }
     }
 
-    function _require_state_address(address_pool, address) {
+    function _require_state_address(address_pool, address, kind) {
       _require_address(address_pool, address, "state_address");
-      if (!_state_addresses.has(address)) {
+      var buf = _state_addresses.get(address);
+      if (buf === undefined) {
         _free_and_throw_error(address_pool, "state_address is unknown");
+      }
+      if (kind !== undefined && buf.kind !== kind) {
+        _free_and_throw_error(
+          address_pool,
+          "state_address was not created for this function"
+        );
       }
     }
 
