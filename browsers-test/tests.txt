@@ -56,6 +56,8 @@ misuse.html
 onetimeauth.html
 onetimeauth2.html
 onetimeauth7.html
+pqsign_mldsa44.html
+pqsign_slhdsa_sha2128s.html
 pwhash_argon2i.html
 pwhash_argon2id.html
 pwhash_argon2id2.html

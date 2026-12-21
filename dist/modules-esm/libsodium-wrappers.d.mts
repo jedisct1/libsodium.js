@@ -34,6 +34,7 @@ export function pad(buf: Uint8Array, blocksize: number): Uint8Array;
 export function unpad(buf: Uint8Array, blocksize: number): Uint8Array;
 export function memcmp(b1: Uint8Array, b2: Uint8Array): boolean;
 export function memzero(bytes: Uint8Array): void;
+export function stackzero(): void;
 export function increment(bytes: Uint8Array): void;
 export function add(a: Uint8Array, b: Uint8Array): void;
 export function compare(b1: Uint8Array, b2: Uint8Array): number;
@@ -847,14 +848,14 @@ export function crypto_box_curve25519xchacha20poly1305_open_detached_afternm(cip
 export function crypto_box_curve25519xchacha20poly1305_open_easy(ciphertext: Uint8Array, nonce: Uint8Array, publicKey: Uint8Array, privateKey: Uint8Array, outputFormat?: Uint8ArrayOutputFormat | null): Uint8Array;
 export function crypto_box_curve25519xchacha20poly1305_open_easy(ciphertext: Uint8Array, nonce: Uint8Array, publicKey: Uint8Array, privateKey: Uint8Array, outputFormat: StringOutputFormat): string;
 /**
- * @param ciphertext (CRYPTO_BOX_CURVE25519XCHACHA20POLY1305_MACBYTES bytes)
+ * @param ciphertext
  * @param nonce (CRYPTO_BOX_CURVE25519XCHACHA20POLY1305_NONCEBYTES bytes)
  * @param sharedKey (CRYPTO_BOX_CURVE25519XCHACHA20POLY1305_BEFORENMBYTES bytes)
  * @param outputFormat Output format (default: Uint8Array)
  * @returns Uint8Array | string (CRYPTO_BOX_CURVE25519XCHACHA20POLY1305_MACBYTES bytes)
  */
-export function crypto_box_curve25519xchacha20poly1305_open_easy_afternm(ciphertext: Uint8Array | string, nonce: Uint8Array, sharedKey: Uint8Array, outputFormat?: Uint8ArrayOutputFormat | null): Uint8Array;
-export function crypto_box_curve25519xchacha20poly1305_open_easy_afternm(ciphertext: Uint8Array | string, nonce: Uint8Array, sharedKey: Uint8Array, outputFormat: StringOutputFormat): string;
+export function crypto_box_curve25519xchacha20poly1305_open_easy_afternm(ciphertext: Uint8Array, nonce: Uint8Array, sharedKey: Uint8Array, outputFormat?: Uint8ArrayOutputFormat | null): Uint8Array;
+export function crypto_box_curve25519xchacha20poly1305_open_easy_afternm(ciphertext: Uint8Array, nonce: Uint8Array, sharedKey: Uint8Array, outputFormat: StringOutputFormat): string;
 /**
  * @param message
  * @param publicKey (CRYPTO_BOX_CURVE25519XCHACHA20POLY1305_PUBLICKEYBYTES bytes)
@@ -936,14 +937,14 @@ export function crypto_box_open_detached(ciphertext: Uint8Array | string, mac: U
 export function crypto_box_open_easy(ciphertext: Uint8Array, nonce: Uint8Array, publicKey: Uint8Array, privateKey: Uint8Array, outputFormat?: Uint8ArrayOutputFormat | null): Uint8Array;
 export function crypto_box_open_easy(ciphertext: Uint8Array, nonce: Uint8Array, publicKey: Uint8Array, privateKey: Uint8Array, outputFormat: StringOutputFormat): string;
 /**
- * @param ciphertext (CRYPTO_BOX_MACBYTES bytes)
+ * @param ciphertext
  * @param nonce (CRYPTO_BOX_NONCEBYTES bytes)
  * @param sharedKey (CRYPTO_BOX_BEFORENMBYTES bytes)
  * @param outputFormat Output format (default: Uint8Array)
  * @returns Uint8Array | string (CRYPTO_BOX_MACBYTES bytes)
  */
-export function crypto_box_open_easy_afternm(ciphertext: Uint8Array | string, nonce: Uint8Array, sharedKey: Uint8Array, outputFormat?: Uint8ArrayOutputFormat | null): Uint8Array;
-export function crypto_box_open_easy_afternm(ciphertext: Uint8Array | string, nonce: Uint8Array, sharedKey: Uint8Array, outputFormat: StringOutputFormat): string;
+export function crypto_box_open_easy_afternm(ciphertext: Uint8Array, nonce: Uint8Array, sharedKey: Uint8Array, outputFormat?: Uint8ArrayOutputFormat | null): Uint8Array;
+export function crypto_box_open_easy_afternm(ciphertext: Uint8Array, nonce: Uint8Array, sharedKey: Uint8Array, outputFormat: StringOutputFormat): string;
 /**
  * @param message
  * @param publicKey (CRYPTO_BOX_PUBLICKEYBYTES bytes)
@@ -2244,6 +2245,7 @@ declare const sodium: {
   unpad(buf: Uint8Array, blocksize: number): Uint8Array;
   memcmp(b1: Uint8Array, b2: Uint8Array): boolean;
   memzero(bytes: Uint8Array): void;
+  stackzero(): void;
   increment(bytes: Uint8Array): void;
   add(a: Uint8Array, b: Uint8Array): void;
   compare(b1: Uint8Array, b2: Uint8Array): number;

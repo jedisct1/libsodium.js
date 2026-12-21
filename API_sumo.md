@@ -45,6 +45,7 @@ Do not use a state after passing it to `free()` or after passing it to a `*_fina
 | `from_base64(b64, variant?)` | Decode base64 to `Uint8Array` |
 | `to_base64(buf, variant?)` | Encode `Uint8Array` to base64 |
 | `memzero(buf)` | Securely zero memory |
+| `stackzero()` | Zero the unused part of the WASM stack |
 | `memcmp(a, b)` | Constant-time comparison |
 | `increment(buf)` | Increment as little-endian number |
 | `add(a, b)` | Add as little-endian numbers |
@@ -808,12 +809,12 @@ crypto_box_curve25519xchacha20poly1305_open_easy(ciphertext: Uint8Array, nonce: 
 ### crypto_box_curve25519xchacha20poly1305_open_easy_afternm
 
 ```typescript
-crypto_box_curve25519xchacha20poly1305_open_easy_afternm(ciphertext: Uint8Array | string, nonce: Uint8Array, sharedKey: Uint8Array, outputFormat?: OutputFormat): Uint8Array | string
+crypto_box_curve25519xchacha20poly1305_open_easy_afternm(ciphertext: Uint8Array, nonce: Uint8Array, sharedKey: Uint8Array, outputFormat?: OutputFormat): Uint8Array | string
 ```
 
 **Parameters:**
 
-- `ciphertext`: `Uint8Array | string` — size: `CRYPTO_BOX_CURVE25519XCHACHA20POLY1305_MACBYTES`
+- `ciphertext`: `Uint8Array`
 - `nonce`: `Uint8Array` — size: `CRYPTO_BOX_CURVE25519XCHACHA20POLY1305_NONCEBYTES`
 - `sharedKey`: `Uint8Array` — size: `CRYPTO_BOX_CURVE25519XCHACHA20POLY1305_BEFORENMBYTES`
 
@@ -955,12 +956,12 @@ crypto_box_open_easy(ciphertext: Uint8Array, nonce: Uint8Array, publicKey: Uint8
 ### crypto_box_open_easy_afternm
 
 ```typescript
-crypto_box_open_easy_afternm(ciphertext: Uint8Array | string, nonce: Uint8Array, sharedKey: Uint8Array, outputFormat?: OutputFormat): Uint8Array | string
+crypto_box_open_easy_afternm(ciphertext: Uint8Array, nonce: Uint8Array, sharedKey: Uint8Array, outputFormat?: OutputFormat): Uint8Array | string
 ```
 
 **Parameters:**
 
-- `ciphertext`: `Uint8Array | string` — size: `CRYPTO_BOX_MACBYTES`
+- `ciphertext`: `Uint8Array`
 - `nonce`: `Uint8Array` — size: `CRYPTO_BOX_NONCEBYTES`
 - `sharedKey`: `Uint8Array` — size: `CRYPTO_BOX_BEFORENMBYTES`
 
