@@ -6,3 +6,6 @@ minimumReleaseAgeExcludes = [
   "libsodium-sumo",
   "libsodium-wrappers-sumo",
 ]
+
+[test]
+root = "test"

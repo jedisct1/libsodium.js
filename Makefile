@@ -1,5 +1,6 @@
 
 OUT_DIR=./dist
+BUILD_DIR=./build
 BROWSERS_TEST_DIR=./browsers-test
 MODULES_DIR=$(OUT_DIR)/modules
 MODULES_SUMO_DIR=$(OUT_DIR)/modules-sumo
@@ -23,23 +24,6 @@ WRAPPER_SHARED_INPUTS := wrapper/constants.json wrapper/shared-types.ts wrapper/
 WRAPPER_BUILD_INPUTS := $(WRAPPER_SHARED_INPUTS) $(WRAPPER_MACROS)
 DOC_BUILD_INPUTS := $(WRAPPER_SHARED_INPUTS)
 TYPES_BUILD_INPUTS := $(WRAPPER_SHARED_INPUTS)
-
-PACK_JS = \
-	$(MODULES_DIR)/libsodium.js \
-	$(MODULES_DIR)/libsodium-wrappers.js \
-	$(MODULES_SUMO_DIR)/libsodium-sumo.js \
-	$(MODULES_SUMO_DIR)/libsodium-wrappers.js \
-	$(BROWSERS_DIR)/sodium.js \
-	$(BROWSERS_SUMO_DIR)/sodium.js
-
-PACK_ESM = \
-	$(MODULES_ESM_DIR)/libsodium.mjs \
-	$(MODULES_ESM_DIR)/libsodium-wrappers.mjs \
-	$(MODULES_SUMO_ESM_DIR)/libsodium-sumo.mjs \
-	$(MODULES_SUMO_ESM_DIR)/libsodium-wrappers.mjs
-
-PACK_JS_TARGETS = $(PACK_JS:%=%.pack-js)
-PACK_ESM_TARGETS = $(PACK_ESM:%=%.pack-esm)
 
 # libsodium builds reconfigure the in-tree source and must not run concurrently.
 LIBSODIUM_SERIAL_TARGETS = \
@@ -94,39 +78,42 @@ $(MODULES_SUMO_ESM_DIR)/libsodium-wrappers.d.ts: $(MODULES_SUMO_DIR)/libsodium-w
 	@echo +++ Copying TypeScript definitions to ESM sumo directory
 	cp $(MODULES_SUMO_DIR)/libsodium-wrappers.d.ts $(MODULES_SUMO_ESM_DIR)/libsodium-wrappers.d.ts
 
-pack: targets typescript-defs $(PACK_JS_TARGETS) $(PACK_ESM_TARGETS)
+pack: targets typescript-defs
 	@echo + Packing
 
 $(BUN_INSTALL_TARGET):
 	@-$(BUN) install
 
-%.pack-js: % | $(BUN_INSTALL_TARGET)
-	@echo "Packing [$<]"
-	$(TERSIFY) $< > $<.tmp && mv -f $<.tmp $<
+# Unminified files are kept in $(BUILD_DIR), so that nothing gets minified twice.
+$(OUT_DIR)/%.js: $(BUILD_DIR)/%.js package.json Makefile | $(BUN_INSTALL_TARGET)
+	@echo "Packing [$@]"
+	@mkdir -p $(@D)
+	$(TERSIFY) $< > $@.tmp && mv -f $@.tmp $@
 
-%.pack-esm: % | $(BUN_INSTALL_TARGET)
-	@echo "Packing ESM [$<]"
-	$(TERSIFY_ESM) $< > $<.tmp && mv -f $<.tmp $<
+$(OUT_DIR)/%.mjs: $(BUILD_DIR)/%.mjs package.json Makefile | $(BUN_INSTALL_TARGET)
+	@echo "Packing ESM [$@]"
+	@mkdir -p $(@D)
+	$(TERSIFY_ESM) $< > $@.tmp && mv -f $@.tmp $@
 
-$(MODULES_DIR)/libsodium-wrappers.js: $(WRAPPER_BUILD_INPUTS) wrapper/build-wrappers.ts wrapper/wrap-template.js
+$(BUILD_DIR)/modules/libsodium-wrappers.js: $(WRAPPER_BUILD_INPUTS) wrapper/build-wrappers.ts wrapper/wrap-template.js
 	@echo +++ Building standard/libsodium-wrappers.js
-	mkdir -p $(MODULES_DIR)
-	$(BUN) wrapper/build-wrappers.ts libsodium $(MODULES_DIR)/libsodium-wrappers.js
+	mkdir -p $(@D)
+	$(BUN) wrapper/build-wrappers.ts libsodium $(BUILD_DIR)/modules/libsodium-wrappers.js
 
-$(MODULES_ESM_DIR)/libsodium-wrappers.mjs: $(WRAPPER_BUILD_INPUTS) wrapper/build-wrappers.ts wrapper/wrap-template.js wrapper/wrap-esm-template.js
+$(BUILD_DIR)/modules-esm/libsodium-wrappers.mjs: $(WRAPPER_BUILD_INPUTS) wrapper/build-wrappers.ts wrapper/wrap-template.js wrapper/wrap-esm-template.js
 	@echo +++ Building standard/libsodium-wrappers.mjs
-	mkdir -p $(MODULES_ESM_DIR)
-	$(BUN) wrapper/build-wrappers.ts libsodium /dev/null $(MODULES_ESM_DIR)/libsodium-wrappers.mjs
+	mkdir -p $(@D)
+	$(BUN) wrapper/build-wrappers.ts libsodium /dev/null $(BUILD_DIR)/modules-esm/libsodium-wrappers.mjs
 
-$(MODULES_SUMO_DIR)/libsodium-wrappers.js: $(WRAPPER_BUILD_INPUTS) wrapper/build-wrappers.ts wrapper/wrap-template.js
+$(BUILD_DIR)/modules-sumo/libsodium-wrappers.js: $(WRAPPER_BUILD_INPUTS) wrapper/build-wrappers.ts wrapper/wrap-template.js
 	@echo +++ Building sumo/libsodium-wrappers.js
-	mkdir -p $(MODULES_SUMO_DIR)
-	$(BUN) wrapper/build-wrappers.ts libsodium-sumo $(MODULES_SUMO_DIR)/libsodium-wrappers.js
+	mkdir -p $(@D)
+	$(BUN) wrapper/build-wrappers.ts libsodium-sumo $(BUILD_DIR)/modules-sumo/libsodium-wrappers.js
 
-$(MODULES_SUMO_ESM_DIR)/libsodium-wrappers.mjs: $(WRAPPER_BUILD_INPUTS) wrapper/build-wrappers.ts wrapper/wrap-esm-template.js wrapper/wrap-template.js
+$(BUILD_DIR)/modules-sumo-esm/libsodium-wrappers.mjs: $(WRAPPER_BUILD_INPUTS) wrapper/build-wrappers.ts wrapper/wrap-esm-template.js wrapper/wrap-template.js
 	@echo +++ Building sumo/libsodium-wrappers.mjs
-	mkdir -p $(MODULES_SUMO_ESM_DIR)
-	$(BUN) wrapper/build-wrappers.ts libsodium-sumo /dev/null $(MODULES_SUMO_ESM_DIR)/libsodium-wrappers.mjs
+	mkdir -p $(@D)
+	$(BUN) wrapper/build-wrappers.ts libsodium-sumo /dev/null $(BUILD_DIR)/modules-sumo-esm/libsodium-wrappers.mjs
 
 API.md: $(DOC_BUILD_INPUTS) wrapper/build-doc.ts
 	@echo +++ Generating API.md
@@ -136,17 +123,17 @@ API_sumo.md: $(DOC_BUILD_INPUTS) wrapper/build-doc.ts
 	@echo +++ Generating API_sumo.md
 	$(BUN) wrapper/build-doc.ts --sumo
 
-$(MODULES_DIR)/libsodium.js: wrapper/libsodium-pre.js wrapper/libsodium-post.js $(LIBSODIUM_JS_DIR)/lib/libsodium.js
+$(BUILD_DIR)/modules/libsodium.js: wrapper/libsodium-pre.js wrapper/libsodium-post.js $(LIBSODIUM_JS_DIR)/lib/libsodium.js
 	@echo +++ Building standard/libsodium
-	mkdir -p $(MODULES_DIR)
-	cat wrapper/libsodium-pre.js $(LIBSODIUM_JS_DIR)/lib/libsodium.js wrapper/libsodium-post.js > $(MODULES_DIR)/libsodium.js
+	mkdir -p $(@D)
+	cat wrapper/libsodium-pre.js $(LIBSODIUM_JS_DIR)/lib/libsodium.js wrapper/libsodium-post.js > $(BUILD_DIR)/modules/libsodium.js
 
 # The asm.js fallback deletes everything from the core object, so the wrappers need their own.
-$(BROWSERS_DIR)/sodium.js: $(MODULES_DIR)/libsodium.js $(MODULES_DIR)/libsodium-wrappers.js
+$(BUILD_DIR)/browsers/sodium.js: $(BUILD_DIR)/modules/libsodium.js $(BUILD_DIR)/modules/libsodium-wrappers.js
 	@echo +++ Building browsers/sodium.js
-	mkdir -p $(BROWSERS_DIR)
-	cat $(MODULES_DIR)/libsodium.js $(MODULES_DIR)/libsodium-wrappers.js | \
-		sed 's/exports, *require("libsodium")/module.exports = {}, exports/' > $(BROWSERS_DIR)/sodium.js
+	mkdir -p $(@D)
+	cat $(BUILD_DIR)/modules/libsodium.js $(BUILD_DIR)/modules/libsodium-wrappers.js | \
+		sed 's/exports, *require("libsodium")/module.exports = {}, exports/' > $(BUILD_DIR)/browsers/sodium.js
 
 $(LIBSODIUM_ESM_FILE): $(LIBSODIUM_JS_DIR)/lib/libsodium.js
 	@if [ ! -f $@ ] || [ $< -nt $@ ]; then \
@@ -154,21 +141,21 @@ $(LIBSODIUM_ESM_FILE): $(LIBSODIUM_JS_DIR)/lib/libsodium.js
 		cd $(LIBSODIUM_DIR) && env CPPFLAGS="-DFAVOR_PERFORMANCE" ./dist-build/emscripten.sh --standard; \
 	fi
 
-$(MODULES_ESM_DIR)/libsodium.mjs: $(LIBSODIUM_ESM_FILE)
+$(BUILD_DIR)/modules-esm/libsodium.mjs: $(LIBSODIUM_ESM_FILE)
 	@echo +++ Building standard/libsodium.mjs
-	mkdir -p $(MODULES_ESM_DIR)
-	cp $(LIBSODIUM_ESM_FILE) $(MODULES_ESM_DIR)/libsodium.mjs
+	mkdir -p $(@D)
+	cp $(LIBSODIUM_ESM_FILE) $(BUILD_DIR)/modules-esm/libsodium.mjs
 
-$(MODULES_SUMO_DIR)/libsodium-sumo.js: wrapper/libsodium-pre.js wrapper/libsodium-post.js $(LIBSODIUM_JS_SUMO_DIR)/lib/libsodium.js
+$(BUILD_DIR)/modules-sumo/libsodium-sumo.js: wrapper/libsodium-pre.js wrapper/libsodium-post.js $(LIBSODIUM_JS_SUMO_DIR)/lib/libsodium.js
 	@echo +++ Building sumo/libsodium
-	mkdir -p $(MODULES_SUMO_DIR)
-	cat wrapper/libsodium-pre.js $(LIBSODIUM_JS_SUMO_DIR)/lib/libsodium.js wrapper/libsodium-post.js > $(MODULES_SUMO_DIR)/libsodium-sumo.js
+	mkdir -p $(@D)
+	cat wrapper/libsodium-pre.js $(LIBSODIUM_JS_SUMO_DIR)/lib/libsodium.js wrapper/libsodium-post.js > $(BUILD_DIR)/modules-sumo/libsodium-sumo.js
 
-$(BROWSERS_SUMO_DIR)/sodium.js: $(MODULES_SUMO_DIR)/libsodium-sumo.js $(MODULES_SUMO_DIR)/libsodium-wrappers.js
+$(BUILD_DIR)/browsers-sumo/sodium.js: $(BUILD_DIR)/modules-sumo/libsodium-sumo.js $(BUILD_DIR)/modules-sumo/libsodium-wrappers.js
 	@echo +++ Building browsers-sumo/sodium.js
-	mkdir -p $(BROWSERS_SUMO_DIR)
-	cat $(MODULES_SUMO_DIR)/libsodium-sumo.js $(MODULES_SUMO_DIR)/libsodium-wrappers.js | \
-		sed 's/exports, *require("libsodium-sumo")/module.exports = {}, exports/' > $(BROWSERS_SUMO_DIR)/sodium.js
+	mkdir -p $(@D)
+	cat $(BUILD_DIR)/modules-sumo/libsodium-sumo.js $(BUILD_DIR)/modules-sumo/libsodium-wrappers.js | \
+		sed 's/exports, *require("libsodium-sumo")/module.exports = {}, exports/' > $(BUILD_DIR)/browsers-sumo/sodium.js
 
 $(LIBSODIUM_SUMO_ESM_FILE): $(LIBSODIUM_JS_SUMO_DIR)/lib/libsodium.js
 	@if [ ! -f $@ ] || [ $< -nt $@ ]; then \
@@ -176,10 +163,10 @@ $(LIBSODIUM_SUMO_ESM_FILE): $(LIBSODIUM_JS_SUMO_DIR)/lib/libsodium.js
 		cd $(LIBSODIUM_DIR) && env CPPFLAGS="-DFAVOR_PERFORMANCE" ./dist-build/emscripten.sh --sumo; \
 	fi
 
-$(MODULES_SUMO_ESM_DIR)/libsodium-sumo.mjs: $(LIBSODIUM_SUMO_ESM_FILE)
+$(BUILD_DIR)/modules-sumo-esm/libsodium-sumo.mjs: $(LIBSODIUM_SUMO_ESM_FILE)
 	@echo +++ Building sumo/libsodium-sumo.mjs
-	mkdir -p $(MODULES_SUMO_ESM_DIR)
-	cp $(LIBSODIUM_SUMO_ESM_FILE) $(MODULES_SUMO_ESM_DIR)/libsodium-sumo.mjs
+	mkdir -p $(@D)
+	cp $(LIBSODIUM_SUMO_ESM_FILE) $(BUILD_DIR)/modules-sumo-esm/libsodium-sumo.mjs
 
 $(LIBSODIUM_DIR)/test/default/browser/sodium_core.html: $(LIBSODIUM_DIR)/configure $(LIBSODIUM_DIR)/dist-build/emscripten.sh
 	cd $(LIBSODIUM_DIR) && env CPPFLAGS="-DFAVOR_PERFORMANCE" ./dist-build/emscripten.sh --browser-tests
@@ -206,14 +193,14 @@ clean:
 	rm -fr $(LIBSODIUM_DIR)/test/default/browser
 	rm -rf $(LIBSODIUM_JS_DIR)
 	rm -rf $(LIBSODIUM_JS_SUMO_DIR)
-	rm -rf $(OUT_DIR)
+	rm -rf $(OUT_DIR) $(BUILD_DIR)
 	rm -rf $(MODULES_ESM_DIR) $(MODULES_SUMO_ESM_DIR)
 	-cd $(LIBSODIUM_DIR) && test -f Makefile && make distclean || true
 
 distclean: clean
 
 rewrap:
-	rm -fr $(OUT_DIR)
+	rm -fr $(OUT_DIR) $(BUILD_DIR)
 	$(MAKE)
 
 .PHONY: benchmark $(BUN_INSTALL_TARGET)
