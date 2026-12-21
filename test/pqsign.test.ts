@@ -135,22 +135,21 @@ for (const scheme of schemes) {
 	});
 }
 
-test("the standard build includes SLH-DSA but not ML-DSA", async () => {
+test("the standard build includes ML-DSA but not SLH-DSA", async () => {
 	const standard = require("../dist/browsers/sodium");
 	await standard.ready;
 
-	const { publicKey, privateKey } =
-		standard.crypto_pqsign_slhdsa_sha2128s_keypair();
-	const signature = standard.crypto_pqsign_slhdsa_sha2128s_detached(
+	const { publicKey, privateKey } = standard.crypto_pqsign_mldsa44_keypair();
+	const signature = standard.crypto_pqsign_mldsa44_detached(
 		"message",
 		privateKey,
 	);
 	expect(
-		standard.crypto_pqsign_slhdsa_sha2128s_verify_detached(
+		standard.crypto_pqsign_mldsa44_verify_detached(
 			signature,
 			"message",
 			publicKey,
 		),
 	).toBe(true);
-	expect(standard.crypto_pqsign_mldsa44_keypair).toBeUndefined();
+	expect(standard.crypto_pqsign_slhdsa_sha2128s_keypair).toBeUndefined();
 });

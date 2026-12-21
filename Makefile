@@ -141,11 +141,12 @@ $(MODULES_DIR)/libsodium.js: wrapper/libsodium-pre.js wrapper/libsodium-post.js 
 	mkdir -p $(MODULES_DIR)
 	cat wrapper/libsodium-pre.js $(LIBSODIUM_JS_DIR)/lib/libsodium.js wrapper/libsodium-post.js > $(MODULES_DIR)/libsodium.js
 
+# The asm.js fallback deletes everything from the core object, so the wrappers need their own.
 $(BROWSERS_DIR)/sodium.js: $(MODULES_DIR)/libsodium.js $(MODULES_DIR)/libsodium-wrappers.js
 	@echo +++ Building browsers/sodium.js
 	mkdir -p $(BROWSERS_DIR)
 	cat $(MODULES_DIR)/libsodium.js $(MODULES_DIR)/libsodium-wrappers.js | \
-		sed 's/require("libsodium")/exports/g' > $(BROWSERS_DIR)/sodium.js
+		sed 's/exports, *require("libsodium")/module.exports = {}, exports/' > $(BROWSERS_DIR)/sodium.js
 
 $(LIBSODIUM_ESM_FILE): $(LIBSODIUM_JS_DIR)/lib/libsodium.js
 	@if [ ! -f $@ ] || [ $< -nt $@ ]; then \
@@ -167,7 +168,7 @@ $(BROWSERS_SUMO_DIR)/sodium.js: $(MODULES_SUMO_DIR)/libsodium-sumo.js $(MODULES_
 	@echo +++ Building browsers-sumo/sodium.js
 	mkdir -p $(BROWSERS_SUMO_DIR)
 	cat $(MODULES_SUMO_DIR)/libsodium-sumo.js $(MODULES_SUMO_DIR)/libsodium-wrappers.js | \
-		sed 's/require("libsodium-sumo")/exports/g' > $(BROWSERS_SUMO_DIR)/sodium.js
+		sed 's/exports, *require("libsodium-sumo")/module.exports = {}, exports/' > $(BROWSERS_SUMO_DIR)/sodium.js
 
 $(LIBSODIUM_SUMO_ESM_FILE): $(LIBSODIUM_JS_SUMO_DIR)/lib/libsodium.js
 	@if [ ! -f $@ ] || [ $< -nt $@ ]; then \

@@ -1014,37 +1014,37 @@ crypto_box_seed_keypair(seed: Uint8Array, outputFormat?: OutputFormat): {publicK
 
 Digital signatures for message authentication
 
-### crypto_pqsign_slhdsa_sha2128s_detached
+### crypto_pqsign_mldsa44_detached
 
 ```typescript
-crypto_pqsign_slhdsa_sha2128s_detached(message: Uint8Array | string, privateKey: Uint8Array, outputFormat?: OutputFormat): Uint8Array | string
+crypto_pqsign_mldsa44_detached(message: Uint8Array | string, privateKey: Uint8Array, outputFormat?: OutputFormat): Uint8Array | string
 ```
 
 **Parameters:**
 
 - `message`: `Uint8Array | string`
-- `privateKey`: `Uint8Array` — size: `CRYPTO_PQSIGN_SLHDSA_SHA2128S_SECRETKEYBYTES`
+- `privateKey`: `Uint8Array` — size: `CRYPTO_PQSIGN_MLDSA44_SECRETKEYBYTES`
 
-**Returns:** `Uint8Array` — size: `CRYPTO_PQSIGN_SLHDSA_SHA2128S_BYTES`
+**Returns:** `Uint8Array` — size: `CRYPTO_PQSIGN_MLDSA44_BYTES`
 
-### crypto_pqsign_slhdsa_sha2128s_detached_ctx
+### crypto_pqsign_mldsa44_detached_ctx
 
 ```typescript
-crypto_pqsign_slhdsa_sha2128s_detached_ctx(message: Uint8Array | string, ctx: Uint8Array | string, privateKey: Uint8Array, outputFormat?: OutputFormat): Uint8Array | string
+crypto_pqsign_mldsa44_detached_ctx(message: Uint8Array | string, ctx: Uint8Array | string, privateKey: Uint8Array, outputFormat?: OutputFormat): Uint8Array | string
 ```
 
 **Parameters:**
 
 - `message`: `Uint8Array | string`
 - `ctx`: `Uint8Array | string`
-- `privateKey`: `Uint8Array` — size: `CRYPTO_PQSIGN_SLHDSA_SHA2128S_SECRETKEYBYTES`
+- `privateKey`: `Uint8Array` — size: `CRYPTO_PQSIGN_MLDSA44_SECRETKEYBYTES`
 
-**Returns:** `Uint8Array` — size: `CRYPTO_PQSIGN_SLHDSA_SHA2128S_BYTES`
+**Returns:** `Uint8Array` — size: `CRYPTO_PQSIGN_MLDSA44_BYTES`
 
-### crypto_pqsign_slhdsa_sha2128s_keypair
+### crypto_pqsign_mldsa44_keypair
 
 ```typescript
-crypto_pqsign_slhdsa_sha2128s_keypair(outputFormat?: OutputFormat): {publicKey, privateKey, keyType}
+crypto_pqsign_mldsa44_keypair(outputFormat?: OutputFormat): {publicKey, privateKey, keyType}
 ```
 
 **Returns:** An object with:
@@ -1053,15 +1053,15 @@ crypto_pqsign_slhdsa_sha2128s_keypair(outputFormat?: OutputFormat): {publicKey, 
 - `privateKey`: `Uint8Array | string`
 - `keyType`: `string`
 
-### crypto_pqsign_slhdsa_sha2128s_seed_keypair
+### crypto_pqsign_mldsa44_seed_keypair
 
 ```typescript
-crypto_pqsign_slhdsa_sha2128s_seed_keypair(seed: Uint8Array, outputFormat?: OutputFormat): {publicKey, privateKey, keyType}
+crypto_pqsign_mldsa44_seed_keypair(seed: Uint8Array, outputFormat?: OutputFormat): {publicKey, privateKey, keyType}
 ```
 
 **Parameters:**
 
-- `seed`: `Uint8Array` — size: `CRYPTO_PQSIGN_SLHDSA_SHA2128S_SEEDBYTES`
+- `seed`: `Uint8Array` — size: `CRYPTO_PQSIGN_MLDSA44_SEEDBYTES`
 
 **Returns:** An object with:
 
@@ -1069,32 +1069,32 @@ crypto_pqsign_slhdsa_sha2128s_seed_keypair(seed: Uint8Array, outputFormat?: Outp
 - `privateKey`: `Uint8Array | string`
 - `keyType`: `string`
 
-### crypto_pqsign_slhdsa_sha2128s_verify_detached
+### crypto_pqsign_mldsa44_verify_detached
 
 ```typescript
-crypto_pqsign_slhdsa_sha2128s_verify_detached(signature: Uint8Array, message: Uint8Array | string, publicKey: Uint8Array): boolean
+crypto_pqsign_mldsa44_verify_detached(signature: Uint8Array, message: Uint8Array | string, publicKey: Uint8Array): boolean
 ```
 
 **Parameters:**
 
-- `signature`: `Uint8Array` — size: `CRYPTO_PQSIGN_SLHDSA_SHA2128S_BYTES`
+- `signature`: `Uint8Array` — size: `CRYPTO_PQSIGN_MLDSA44_BYTES`
 - `message`: `Uint8Array | string`
-- `publicKey`: `Uint8Array` — size: `CRYPTO_PQSIGN_SLHDSA_SHA2128S_PUBLICKEYBYTES`
+- `publicKey`: `Uint8Array` — size: `CRYPTO_PQSIGN_MLDSA44_PUBLICKEYBYTES`
 
 **Returns:** `boolean`
 
-### crypto_pqsign_slhdsa_sha2128s_verify_detached_ctx
+### crypto_pqsign_mldsa44_verify_detached_ctx
 
 ```typescript
-crypto_pqsign_slhdsa_sha2128s_verify_detached_ctx(signature: Uint8Array, message: Uint8Array | string, ctx: Uint8Array | string, publicKey: Uint8Array): boolean
+crypto_pqsign_mldsa44_verify_detached_ctx(signature: Uint8Array, message: Uint8Array | string, ctx: Uint8Array | string, publicKey: Uint8Array): boolean
 ```
 
 **Parameters:**
 
-- `signature`: `Uint8Array` — size: `CRYPTO_PQSIGN_SLHDSA_SHA2128S_BYTES`
+- `signature`: `Uint8Array` — size: `CRYPTO_PQSIGN_MLDSA44_BYTES`
 - `message`: `Uint8Array | string`
 - `ctx`: `Uint8Array | string`
-- `publicKey`: `Uint8Array` — size: `CRYPTO_PQSIGN_SLHDSA_SHA2128S_PUBLICKEYBYTES`
+- `publicKey`: `Uint8Array` — size: `CRYPTO_PQSIGN_MLDSA44_PUBLICKEYBYTES`
 
 **Returns:** `boolean`
 

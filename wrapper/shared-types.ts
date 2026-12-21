@@ -275,7 +275,7 @@ function looksLikeNumber(returnExpr: string): boolean {
 }
 
 export const SUMO_ONLY_PREFIXES = [
-	"crypto_pqsign_mldsa44",
+	"crypto_pqsign_slhdsa_sha2128s",
 	"crypto_pwhash_scryptsalsa208sha256",
 ];
 

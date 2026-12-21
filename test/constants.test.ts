@@ -33,7 +33,7 @@ for (const build of ["browsers", "browsers-sumo"]) {
 	test(`${build}: small limits are unchanged`, () => {
 		expect(sodium.crypto_generichash_BYTES_MAX).toBe(64);
 		expect(sodium.crypto_kdf_hkdf_sha256_BYTES_MAX).toBe(8160);
-		expect(sodium.crypto_pqsign_slhdsa_sha2128s_CONTEXTBYTES_MAX).toBe(255);
+		expect(sodium.crypto_pqsign_mldsa44_CONTEXTBYTES_MAX).toBe(255);
 	});
 }
 
