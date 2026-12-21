@@ -548,8 +548,10 @@
 
     var _state_addresses = new Map();
 
-    function _malloc_state_address(pool, size) {
+    function _malloc_state_address(pool, type) {
+      var size = libsodium["_crypto_" + type + "bytes"]();
       var buf = new AllocatedBuf(size, pool);
+      buf.type = type;
       _state_addresses.set(buf.address, buf);
       return buf.address;
     }
@@ -606,10 +608,17 @@
       }
     }
 
-    function _require_state_address(address_pool, address) {
+    function _require_state_address(address_pool, address, type) {
       _require_address(address_pool, address, "state_address");
-      if (!_state_addresses.has(address)) {
+      var buf = _state_addresses.get(address);
+      if (buf === undefined) {
         _free_and_throw_error(address_pool, "state_address is unknown");
+      }
+      if (type && buf.type !== type) {
+        _free_and_throw_error(
+          address_pool,
+          "wrong state: expected " + type + ", got " + buf.type
+        );
       }
     }
 

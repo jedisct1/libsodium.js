@@ -109,3 +109,28 @@ test("crypto_sign_final_create rejects double-final", () => {
 		sodium.crypto_sign_final_create(state, keypair.privateKey),
 	).toThrow(Error);
 });
+
+test("a state is rejected by the functions of another primitive", () => {
+	const message = sodium.from_string("hello");
+	const state = sodium.crypto_hash_sha256_init();
+	const neighbor = sodium.crypto_hash_sha256_init();
+
+	expect(() =>
+		sodium.crypto_hash_sha512_update(state, new Uint8Array(130)),
+	).toThrow("wrong state: expected hash_sha512_state, got hash_sha256_state");
+	expect(() => sodium.crypto_hash_sha512_final(state)).toThrow(Error);
+
+	const expected = sodium.crypto_hash_sha256(message);
+	for (const s of [state, neighbor]) {
+		sodium.crypto_hash_sha256_update(s, message);
+		expect(sodium.crypto_hash_sha256_final(s)).toEqual(expected);
+	}
+});
+
+test("states of the same size are not interchangeable", () => {
+	const state = sodium.crypto_xof_shake128_init();
+	expect(() => sodium.crypto_xof_shake256_squeeze(state, 32)).toThrow(
+		"wrong state: expected xof_shake256_state, got xof_shake128_state",
+	);
+	sodium.free(state);
+});

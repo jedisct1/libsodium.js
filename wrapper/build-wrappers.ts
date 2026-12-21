@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { isStateType } from "./shared-types.ts";
+import { isStateAddressType, isStateType } from "./shared-types.ts";
 import type {
 	Constant,
 	FunctionSymbol,
@@ -113,7 +113,11 @@ class WrapperBuilder {
 	}
 
 	private applyInputMacro(input: SymbolInput): string[] {
-		const macroCode = this.macros.get(`input_${input.type}`);
+		const macroCode = this.macros.get(
+			isStateAddressType(input.type)
+				? "input_state_address"
+				: `input_${input.type}`,
+		);
 		if (!macroCode) {
 			console.error(`Unsupported input type ${input.type}?`);
 			process.exit(1);
@@ -122,7 +126,9 @@ class WrapperBuilder {
 	}
 
 	private applyOutputMacro(output: SymbolOutput): string[] {
-		const macroCode = this.macros.get(`output_${output.type}`);
+		const macroCode = this.macros.get(
+			isStateType(output.type) ? "output_state" : `output_${output.type}`,
+		);
 		if (!macroCode) {
 			console.error(`What is the output type ${output.type}?`);
 			process.exit(1);
@@ -136,6 +142,9 @@ class WrapperBuilder {
 	): string {
 		let result = code;
 		result = result.split("{var_name}").join(variable.name);
+		result = result
+			.split("{state_type}")
+			.join(variable.type.replace(/_address$/, ""));
 		if (variable.length !== undefined) {
 			result = result.split("{var_length}").join(variable.length);
 		}
