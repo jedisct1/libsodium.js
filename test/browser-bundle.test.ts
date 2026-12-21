@@ -63,3 +63,46 @@ for (const build of ["browsers", "browsers-sumo"]) {
 		).toBe("message");
 	});
 }
+
+for (const build of ["browsers", "browsers-sumo"]) {
+	test(`${build}: the process keeps running without WebAssembly`, () => {
+		const script = `
+			globalThis.WebAssembly = undefined;
+			const sodium = require("./dist/${build}/sodium.js");
+			sodium.ready.then(() => setTimeout(() => {
+				console.log(sodium.crypto_generichash(16, "message", null, "hex"));
+			}, 50));
+		`;
+		const { exitCode, stdout } = Bun.spawnSync([
+			process.execPath,
+			"-e",
+			script,
+		]);
+		expect(stdout.toString().trim()).toMatch(/^[0-9a-f]{32}$/);
+		expect(exitCode).toBe(0);
+	});
+}
+
+for (const suffix of ["", "-sumo"]) {
+	test(`modules${suffix}: the wrappers can be loaded after the asm.js fallback`, async () => {
+		const context = createContext({
+			crypto: webcrypto,
+			TextDecoder,
+			setTimeout,
+			WebAssembly: undefined,
+		});
+		const loadScript = (name: string) =>
+			runInContext(
+				readFileSync(`dist/modules${suffix}/${name}.js`, "utf8"),
+				context,
+			);
+		context.window = context;
+		loadScript(`libsodium${suffix}`);
+		await context.libsodium.ready;
+		loadScript("libsodium-wrappers");
+		await context.sodium.ready;
+		expect(
+			context.sodium.crypto_generichash(16, "message", null, "hex"),
+		).toHaveLength(32);
+	});
+}
