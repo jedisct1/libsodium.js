@@ -64,7 +64,9 @@ for (const scheme of schemes) {
 		expect(sodium[`${prefix}_SECRETKEYBYTES`]).toBe(scheme.secretKeyBytes);
 		expect(sodium[`${prefix}_SEEDBYTES`]).toBe(scheme.seedBytes);
 		expect(sodium[`${prefix}_CONTEXTBYTES_MAX`]).toBe(255);
-		expect(sodium[`${prefix}_MESSAGEBYTES_MAX`]).toBeNumber();
+		expect(sodium[`${prefix}_MESSAGEBYTES_MAX`]).toBe(
+			0xffffffff - scheme.signatureBytes,
+		);
 	});
 
 	test(`${prefix} signs and verifies`, () => {

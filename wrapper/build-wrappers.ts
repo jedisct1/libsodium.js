@@ -238,8 +238,9 @@ class WrapperBuilder {
 		this.exportsCode.push(
 			'  var raw = libsodium["_" + constants[i].toLowerCase()];',
 		);
+		// Constants are unsigned, but Wasm returns them as signed 32-bit integers.
 		this.exportsCode.push(
-			'  if (typeof raw === "function") exports[constants[i]] = raw();',
+			'  if (typeof raw === "function") exports[constants[i]] = raw() >>> 0;',
 		);
 		this.exportsCode.push("}");
 
