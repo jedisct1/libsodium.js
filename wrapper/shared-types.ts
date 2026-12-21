@@ -274,7 +274,10 @@ function looksLikeNumber(returnExpr: string): boolean {
 	);
 }
 
-export const SUMO_ONLY_PREFIXES = ["crypto_pwhash_scryptsalsa208sha256"];
+export const SUMO_ONLY_PREFIXES = [
+	"crypto_pqsign_mldsa44",
+	"crypto_pwhash_scryptsalsa208sha256",
+];
 
 export function isSumoOnly(name: string): boolean {
 	return SUMO_ONLY_PREFIXES.some((prefix) => name.startsWith(prefix));
@@ -305,7 +308,7 @@ export const FUNCTION_CATEGORIES: FunctionCategory[] = [
 	{
 		name: "Signatures",
 		description: "Digital signatures for message authentication",
-		patterns: [/^crypto_sign(_|$)/],
+		patterns: [/^crypto_sign(_|$)/, /^crypto_pqsign(_|$)/],
 	},
 	{
 		name: "Hashing",

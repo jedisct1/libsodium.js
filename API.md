@@ -59,7 +59,7 @@ Do not use a state after passing it to `free()` or after passing it to a `*_fina
 - [AEAD Encryption](#aead-encryption) (25)
 - [Secret-key Encryption](#secret-key-encryption) (15)
 - [Public-key Encryption](#public-key-encryption) (24)
-- [Signatures](#signatures) (14)
+- [Signatures](#signatures) (20)
 - [Hashing](#hashing) (26)
 - [Password Hashing](#password-hashing) (4)
 - [Key Derivation](#key-derivation) (14)
@@ -1013,6 +1013,90 @@ crypto_box_seed_keypair(seed: Uint8Array, outputFormat?: OutputFormat): {publicK
 ## Signatures
 
 Digital signatures for message authentication
+
+### crypto_pqsign_slhdsa_sha2128s_detached
+
+```typescript
+crypto_pqsign_slhdsa_sha2128s_detached(message: Uint8Array | string, privateKey: Uint8Array, outputFormat?: OutputFormat): Uint8Array | string
+```
+
+**Parameters:**
+
+- `message`: `Uint8Array | string`
+- `privateKey`: `Uint8Array` — size: `CRYPTO_PQSIGN_SLHDSA_SHA2128S_SECRETKEYBYTES`
+
+**Returns:** `Uint8Array` — size: `CRYPTO_PQSIGN_SLHDSA_SHA2128S_BYTES`
+
+### crypto_pqsign_slhdsa_sha2128s_detached_ctx
+
+```typescript
+crypto_pqsign_slhdsa_sha2128s_detached_ctx(message: Uint8Array | string, ctx: Uint8Array | string, privateKey: Uint8Array, outputFormat?: OutputFormat): Uint8Array | string
+```
+
+**Parameters:**
+
+- `message`: `Uint8Array | string`
+- `ctx`: `Uint8Array | string`
+- `privateKey`: `Uint8Array` — size: `CRYPTO_PQSIGN_SLHDSA_SHA2128S_SECRETKEYBYTES`
+
+**Returns:** `Uint8Array` — size: `CRYPTO_PQSIGN_SLHDSA_SHA2128S_BYTES`
+
+### crypto_pqsign_slhdsa_sha2128s_keypair
+
+```typescript
+crypto_pqsign_slhdsa_sha2128s_keypair(outputFormat?: OutputFormat): {publicKey, privateKey, keyType}
+```
+
+**Returns:** An object with:
+
+- `publicKey`: `Uint8Array | string`
+- `privateKey`: `Uint8Array | string`
+- `keyType`: `string`
+
+### crypto_pqsign_slhdsa_sha2128s_seed_keypair
+
+```typescript
+crypto_pqsign_slhdsa_sha2128s_seed_keypair(seed: Uint8Array, outputFormat?: OutputFormat): {publicKey, privateKey, keyType}
+```
+
+**Parameters:**
+
+- `seed`: `Uint8Array` — size: `CRYPTO_PQSIGN_SLHDSA_SHA2128S_SEEDBYTES`
+
+**Returns:** An object with:
+
+- `publicKey`: `Uint8Array | string`
+- `privateKey`: `Uint8Array | string`
+- `keyType`: `string`
+
+### crypto_pqsign_slhdsa_sha2128s_verify_detached
+
+```typescript
+crypto_pqsign_slhdsa_sha2128s_verify_detached(signature: Uint8Array, message: Uint8Array | string, publicKey: Uint8Array): boolean
+```
+
+**Parameters:**
+
+- `signature`: `Uint8Array` — size: `CRYPTO_PQSIGN_SLHDSA_SHA2128S_BYTES`
+- `message`: `Uint8Array | string`
+- `publicKey`: `Uint8Array` — size: `CRYPTO_PQSIGN_SLHDSA_SHA2128S_PUBLICKEYBYTES`
+
+**Returns:** `boolean`
+
+### crypto_pqsign_slhdsa_sha2128s_verify_detached_ctx
+
+```typescript
+crypto_pqsign_slhdsa_sha2128s_verify_detached_ctx(signature: Uint8Array, message: Uint8Array | string, ctx: Uint8Array | string, publicKey: Uint8Array): boolean
+```
+
+**Parameters:**
+
+- `signature`: `Uint8Array` — size: `CRYPTO_PQSIGN_SLHDSA_SHA2128S_BYTES`
+- `message`: `Uint8Array | string`
+- `ctx`: `Uint8Array | string`
+- `publicKey`: `Uint8Array` — size: `CRYPTO_PQSIGN_SLHDSA_SHA2128S_PUBLICKEYBYTES`
+
+**Returns:** `boolean`
 
 ### crypto_sign
 
@@ -3782,6 +3866,28 @@ Constants define sizes for keys, nonces, and other parameters.
 |----------|------|
 | `crypto_onetimeauth_poly1305_BYTES` | number |
 | `crypto_onetimeauth_poly1305_KEYBYTES` | number |
+
+### CRYPTO_PQSIGN_MLDSA44
+
+| Constant | Type |
+|----------|------|
+| `crypto_pqsign_mldsa44_BYTES` | number |
+| `crypto_pqsign_mldsa44_CONTEXTBYTES_MAX` | number |
+| `crypto_pqsign_mldsa44_MESSAGEBYTES_MAX` | number |
+| `crypto_pqsign_mldsa44_PUBLICKEYBYTES` | number |
+| `crypto_pqsign_mldsa44_SECRETKEYBYTES` | number |
+| `crypto_pqsign_mldsa44_SEEDBYTES` | number |
+
+### CRYPTO_PQSIGN_SLHDSA
+
+| Constant | Type |
+|----------|------|
+| `crypto_pqsign_slhdsa_sha2128s_BYTES` | number |
+| `crypto_pqsign_slhdsa_sha2128s_CONTEXTBYTES_MAX` | number |
+| `crypto_pqsign_slhdsa_sha2128s_MESSAGEBYTES_MAX` | number |
+| `crypto_pqsign_slhdsa_sha2128s_PUBLICKEYBYTES` | number |
+| `crypto_pqsign_slhdsa_sha2128s_SECRETKEYBYTES` | number |
+| `crypto_pqsign_slhdsa_sha2128s_SEEDBYTES` | number |
 
 ### CRYPTO_PWHASH_ALG
 

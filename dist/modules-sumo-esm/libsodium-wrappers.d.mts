@@ -213,6 +213,18 @@ export const crypto_onetimeauth_BYTES: number;
 export const crypto_onetimeauth_KEYBYTES: number;
 export const crypto_onetimeauth_poly1305_BYTES: number;
 export const crypto_onetimeauth_poly1305_KEYBYTES: number;
+export const crypto_pqsign_mldsa44_BYTES: number;
+export const crypto_pqsign_mldsa44_CONTEXTBYTES_MAX: number;
+export const crypto_pqsign_mldsa44_MESSAGEBYTES_MAX: number;
+export const crypto_pqsign_mldsa44_PUBLICKEYBYTES: number;
+export const crypto_pqsign_mldsa44_SECRETKEYBYTES: number;
+export const crypto_pqsign_mldsa44_SEEDBYTES: number;
+export const crypto_pqsign_slhdsa_sha2128s_BYTES: number;
+export const crypto_pqsign_slhdsa_sha2128s_CONTEXTBYTES_MAX: number;
+export const crypto_pqsign_slhdsa_sha2128s_MESSAGEBYTES_MAX: number;
+export const crypto_pqsign_slhdsa_sha2128s_PUBLICKEYBYTES: number;
+export const crypto_pqsign_slhdsa_sha2128s_SECRETKEYBYTES: number;
+export const crypto_pqsign_slhdsa_sha2128s_SEEDBYTES: number;
 export const crypto_pwhash_ALG_ARGON2I13: number;
 export const crypto_pwhash_ALG_ARGON2ID13: number;
 export const crypto_pwhash_ALG_DEFAULT: number;
@@ -1681,6 +1693,96 @@ export function crypto_onetimeauth_update(state_address: StateAddress, message_c
  */
 export function crypto_onetimeauth_verify(hash: Uint8Array, message: Uint8Array | string, key: Uint8Array): boolean;
 /**
+ * @param message
+ * @param privateKey (CRYPTO_PQSIGN_MLDSA44_SECRETKEYBYTES bytes)
+ * @param outputFormat Output format (default: Uint8Array)
+ * @returns Uint8Array | string (CRYPTO_PQSIGN_MLDSA44_BYTES bytes)
+ */
+export function crypto_pqsign_mldsa44_detached(message: Uint8Array | string, privateKey: Uint8Array, outputFormat?: Uint8ArrayOutputFormat | null): Uint8Array;
+export function crypto_pqsign_mldsa44_detached(message: Uint8Array | string, privateKey: Uint8Array, outputFormat: StringOutputFormat): string;
+/**
+ * @param message
+ * @param ctx
+ * @param privateKey (CRYPTO_PQSIGN_MLDSA44_SECRETKEYBYTES bytes)
+ * @param outputFormat Output format (default: Uint8Array)
+ * @returns Uint8Array | string (CRYPTO_PQSIGN_MLDSA44_BYTES bytes)
+ */
+export function crypto_pqsign_mldsa44_detached_ctx(message: Uint8Array | string, ctx: Uint8Array | string, privateKey: Uint8Array, outputFormat?: Uint8ArrayOutputFormat | null): Uint8Array;
+export function crypto_pqsign_mldsa44_detached_ctx(message: Uint8Array | string, ctx: Uint8Array | string, privateKey: Uint8Array, outputFormat: StringOutputFormat): string;
+/**
+ * @param outputFormat Output format (default: Uint8Array)
+ * @returns {publicKey, privateKey, keyType} (CRYPTO_PQSIGN_MLDSA44_PUBLICKEYBYTES bytes)
+ */
+export function crypto_pqsign_mldsa44_keypair(outputFormat?: Uint8ArrayOutputFormat | null): { publicKey: Uint8Array; privateKey: Uint8Array; keyType: string };
+export function crypto_pqsign_mldsa44_keypair(outputFormat: StringOutputFormat): { publicKey: string; privateKey: string; keyType: string };
+/**
+ * @param seed (CRYPTO_PQSIGN_MLDSA44_SEEDBYTES bytes)
+ * @param outputFormat Output format (default: Uint8Array)
+ * @returns {publicKey, privateKey, keyType} (CRYPTO_PQSIGN_MLDSA44_PUBLICKEYBYTES bytes)
+ */
+export function crypto_pqsign_mldsa44_seed_keypair(seed: Uint8Array, outputFormat?: Uint8ArrayOutputFormat | null): { publicKey: Uint8Array; privateKey: Uint8Array; keyType: string };
+export function crypto_pqsign_mldsa44_seed_keypair(seed: Uint8Array, outputFormat: StringOutputFormat): { publicKey: string; privateKey: string; keyType: string };
+/**
+ * @param signature (CRYPTO_PQSIGN_MLDSA44_BYTES bytes)
+ * @param message
+ * @param publicKey (CRYPTO_PQSIGN_MLDSA44_PUBLICKEYBYTES bytes)
+ * @returns boolean
+ */
+export function crypto_pqsign_mldsa44_verify_detached(signature: Uint8Array, message: Uint8Array | string, publicKey: Uint8Array): boolean;
+/**
+ * @param signature (CRYPTO_PQSIGN_MLDSA44_BYTES bytes)
+ * @param message
+ * @param ctx
+ * @param publicKey (CRYPTO_PQSIGN_MLDSA44_PUBLICKEYBYTES bytes)
+ * @returns boolean
+ */
+export function crypto_pqsign_mldsa44_verify_detached_ctx(signature: Uint8Array, message: Uint8Array | string, ctx: Uint8Array | string, publicKey: Uint8Array): boolean;
+/**
+ * @param message
+ * @param privateKey (CRYPTO_PQSIGN_SLHDSA_SHA2128S_SECRETKEYBYTES bytes)
+ * @param outputFormat Output format (default: Uint8Array)
+ * @returns Uint8Array | string (CRYPTO_PQSIGN_SLHDSA_SHA2128S_BYTES bytes)
+ */
+export function crypto_pqsign_slhdsa_sha2128s_detached(message: Uint8Array | string, privateKey: Uint8Array, outputFormat?: Uint8ArrayOutputFormat | null): Uint8Array;
+export function crypto_pqsign_slhdsa_sha2128s_detached(message: Uint8Array | string, privateKey: Uint8Array, outputFormat: StringOutputFormat): string;
+/**
+ * @param message
+ * @param ctx
+ * @param privateKey (CRYPTO_PQSIGN_SLHDSA_SHA2128S_SECRETKEYBYTES bytes)
+ * @param outputFormat Output format (default: Uint8Array)
+ * @returns Uint8Array | string (CRYPTO_PQSIGN_SLHDSA_SHA2128S_BYTES bytes)
+ */
+export function crypto_pqsign_slhdsa_sha2128s_detached_ctx(message: Uint8Array | string, ctx: Uint8Array | string, privateKey: Uint8Array, outputFormat?: Uint8ArrayOutputFormat | null): Uint8Array;
+export function crypto_pqsign_slhdsa_sha2128s_detached_ctx(message: Uint8Array | string, ctx: Uint8Array | string, privateKey: Uint8Array, outputFormat: StringOutputFormat): string;
+/**
+ * @param outputFormat Output format (default: Uint8Array)
+ * @returns {publicKey, privateKey, keyType} (CRYPTO_PQSIGN_SLHDSA_SHA2128S_PUBLICKEYBYTES bytes)
+ */
+export function crypto_pqsign_slhdsa_sha2128s_keypair(outputFormat?: Uint8ArrayOutputFormat | null): { publicKey: Uint8Array; privateKey: Uint8Array; keyType: string };
+export function crypto_pqsign_slhdsa_sha2128s_keypair(outputFormat: StringOutputFormat): { publicKey: string; privateKey: string; keyType: string };
+/**
+ * @param seed (CRYPTO_PQSIGN_SLHDSA_SHA2128S_SEEDBYTES bytes)
+ * @param outputFormat Output format (default: Uint8Array)
+ * @returns {publicKey, privateKey, keyType} (CRYPTO_PQSIGN_SLHDSA_SHA2128S_PUBLICKEYBYTES bytes)
+ */
+export function crypto_pqsign_slhdsa_sha2128s_seed_keypair(seed: Uint8Array, outputFormat?: Uint8ArrayOutputFormat | null): { publicKey: Uint8Array; privateKey: Uint8Array; keyType: string };
+export function crypto_pqsign_slhdsa_sha2128s_seed_keypair(seed: Uint8Array, outputFormat: StringOutputFormat): { publicKey: string; privateKey: string; keyType: string };
+/**
+ * @param signature (CRYPTO_PQSIGN_SLHDSA_SHA2128S_BYTES bytes)
+ * @param message
+ * @param publicKey (CRYPTO_PQSIGN_SLHDSA_SHA2128S_PUBLICKEYBYTES bytes)
+ * @returns boolean
+ */
+export function crypto_pqsign_slhdsa_sha2128s_verify_detached(signature: Uint8Array, message: Uint8Array | string, publicKey: Uint8Array): boolean;
+/**
+ * @param signature (CRYPTO_PQSIGN_SLHDSA_SHA2128S_BYTES bytes)
+ * @param message
+ * @param ctx
+ * @param publicKey (CRYPTO_PQSIGN_SLHDSA_SHA2128S_PUBLICKEYBYTES bytes)
+ * @returns boolean
+ */
+export function crypto_pqsign_slhdsa_sha2128s_verify_detached_ctx(signature: Uint8Array, message: Uint8Array | string, ctx: Uint8Array | string, publicKey: Uint8Array): boolean;
+/**
  * @param keyLength
  * @param password
  * @param salt (CRYPTO_PWHASH_SALTBYTES bytes)
@@ -2459,6 +2561,18 @@ declare const sodium: {
   readonly crypto_onetimeauth_KEYBYTES: number;
   readonly crypto_onetimeauth_poly1305_BYTES: number;
   readonly crypto_onetimeauth_poly1305_KEYBYTES: number;
+  readonly crypto_pqsign_mldsa44_BYTES: number;
+  readonly crypto_pqsign_mldsa44_CONTEXTBYTES_MAX: number;
+  readonly crypto_pqsign_mldsa44_MESSAGEBYTES_MAX: number;
+  readonly crypto_pqsign_mldsa44_PUBLICKEYBYTES: number;
+  readonly crypto_pqsign_mldsa44_SECRETKEYBYTES: number;
+  readonly crypto_pqsign_mldsa44_SEEDBYTES: number;
+  readonly crypto_pqsign_slhdsa_sha2128s_BYTES: number;
+  readonly crypto_pqsign_slhdsa_sha2128s_CONTEXTBYTES_MAX: number;
+  readonly crypto_pqsign_slhdsa_sha2128s_MESSAGEBYTES_MAX: number;
+  readonly crypto_pqsign_slhdsa_sha2128s_PUBLICKEYBYTES: number;
+  readonly crypto_pqsign_slhdsa_sha2128s_SECRETKEYBYTES: number;
+  readonly crypto_pqsign_slhdsa_sha2128s_SEEDBYTES: number;
   readonly crypto_pwhash_ALG_ARGON2I13: number;
   readonly crypto_pwhash_ALG_ARGON2ID13: number;
   readonly crypto_pwhash_ALG_DEFAULT: number;
@@ -2783,6 +2897,18 @@ declare const sodium: {
   crypto_onetimeauth_keygen: typeof crypto_onetimeauth_keygen;
   crypto_onetimeauth_update: typeof crypto_onetimeauth_update;
   crypto_onetimeauth_verify: typeof crypto_onetimeauth_verify;
+  crypto_pqsign_mldsa44_detached: typeof crypto_pqsign_mldsa44_detached;
+  crypto_pqsign_mldsa44_detached_ctx: typeof crypto_pqsign_mldsa44_detached_ctx;
+  crypto_pqsign_mldsa44_keypair: typeof crypto_pqsign_mldsa44_keypair;
+  crypto_pqsign_mldsa44_seed_keypair: typeof crypto_pqsign_mldsa44_seed_keypair;
+  crypto_pqsign_mldsa44_verify_detached: typeof crypto_pqsign_mldsa44_verify_detached;
+  crypto_pqsign_mldsa44_verify_detached_ctx: typeof crypto_pqsign_mldsa44_verify_detached_ctx;
+  crypto_pqsign_slhdsa_sha2128s_detached: typeof crypto_pqsign_slhdsa_sha2128s_detached;
+  crypto_pqsign_slhdsa_sha2128s_detached_ctx: typeof crypto_pqsign_slhdsa_sha2128s_detached_ctx;
+  crypto_pqsign_slhdsa_sha2128s_keypair: typeof crypto_pqsign_slhdsa_sha2128s_keypair;
+  crypto_pqsign_slhdsa_sha2128s_seed_keypair: typeof crypto_pqsign_slhdsa_sha2128s_seed_keypair;
+  crypto_pqsign_slhdsa_sha2128s_verify_detached: typeof crypto_pqsign_slhdsa_sha2128s_verify_detached;
+  crypto_pqsign_slhdsa_sha2128s_verify_detached_ctx: typeof crypto_pqsign_slhdsa_sha2128s_verify_detached_ctx;
   crypto_pwhash: typeof crypto_pwhash;
   crypto_pwhash_scryptsalsa208sha256: typeof crypto_pwhash_scryptsalsa208sha256;
   crypto_pwhash_scryptsalsa208sha256_ll: typeof crypto_pwhash_scryptsalsa208sha256_ll;

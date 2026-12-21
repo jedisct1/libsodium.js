@@ -1,0 +1,34 @@
+{
+  "name": "crypto_pqsign_mldsa44_detached_ctx",
+  "type": "function",
+  "inputs": [
+    {
+      "name": "message",
+      "type": "unsized_buf"
+    },
+    {
+      "name": "ctx",
+      "type": "unsized_buf"
+    },
+    {
+      "name": "privateKey",
+      "type": "buf",
+      "length": "libsodium._crypto_pqsign_mldsa44_secretkeybytes()"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "signature",
+      "type": "buf",
+      "length": "libsodium._crypto_pqsign_mldsa44_bytes()"
+    }
+  ],
+  "target": "libsodium._crypto_pqsign_mldsa44_detached_ctx(signature_address, null, message_address, ..._to_u64(message_length), ctx_address, ctx_length, privateKey_address) | 0",
+  "assert_retval": [
+    {
+      "condition": "=== 0",
+      "or_else_throw": "invalid key, or ctx is longer than 255 bytes"
+    }
+  ],
+  "return": "_format_output(signature, outputFormat)"
+}

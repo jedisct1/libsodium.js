@@ -1,0 +1,24 @@
+{
+  "name": "crypto_pqsign_mldsa44_verify_detached",
+  "type": "function",
+  "noOutputFormat": true,
+  "inputs": [
+    {
+      "name": "signature",
+      "type": "buf",
+      "length": "libsodium._crypto_pqsign_mldsa44_bytes()"
+    },
+    {
+      "name": "message",
+      "type": "unsized_buf"
+    },
+    {
+      "name": "publicKey",
+      "type": "buf",
+      "length": "libsodium._crypto_pqsign_mldsa44_publickeybytes()"
+    }
+  ],
+  "outputs": [],
+  "target": "var verificationResult = libsodium._crypto_pqsign_mldsa44_verify_detached(signature_address, message_address, ..._to_u64(message_length), publicKey_address) | 0",
+  "return": "verificationResult === 0"
+}

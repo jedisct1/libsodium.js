@@ -250,7 +250,8 @@ Alternatively, the "sumo" version, available in the
 directories contains all the symbols from the original library. This includes undocumented,
 untested, deprecated, low-level and easy to misuse functions.
 
-The `crypto_pwhash_*` function set is only included in the sumo version.
+The `crypto_pwhash_*` and `crypto_pqsign_mldsa44_*` function sets are only
+included in the sumo version.
 
 The sumo version is slightly larger than the standard version, reserves
 more memory, and should be used only if you really need the extra symbols

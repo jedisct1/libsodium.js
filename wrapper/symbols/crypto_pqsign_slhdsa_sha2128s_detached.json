@@ -1,0 +1,30 @@
+{
+  "name": "crypto_pqsign_slhdsa_sha2128s_detached",
+  "type": "function",
+  "inputs": [
+    {
+      "name": "message",
+      "type": "unsized_buf"
+    },
+    {
+      "name": "privateKey",
+      "type": "buf",
+      "length": "libsodium._crypto_pqsign_slhdsa_sha2128s_secretkeybytes()"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "signature",
+      "type": "buf",
+      "length": "libsodium._crypto_pqsign_slhdsa_sha2128s_bytes()"
+    }
+  ],
+  "target": "libsodium._crypto_pqsign_slhdsa_sha2128s_detached(signature_address, null, message_address, ..._to_u64(message_length), privateKey_address) | 0",
+  "assert_retval": [
+    {
+      "condition": "=== 0",
+      "or_else_throw": "invalid key"
+    }
+  ],
+  "return": "_format_output(signature, outputFormat)"
+}
