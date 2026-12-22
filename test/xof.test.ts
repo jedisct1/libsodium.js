@@ -188,16 +188,18 @@ test("crypto_xof_turboshake256 init_with_domain", () => {
 	expect(out_standard).not.toEqual(out_custom);
 });
 
-test("crypto_xof init_with_domain rejects values outside unsigned char range", () => {
+test("crypto_xof init_with_domain only accepts domains between 0x01 and 0x7f", () => {
 	for (const initWithDomain of [
 		sodium.crypto_xof_shake128_init_with_domain,
 		sodium.crypto_xof_shake256_init_with_domain,
 		sodium.crypto_xof_turboshake128_init_with_domain,
 		sodium.crypto_xof_turboshake256_init_with_domain,
 	]) {
-		expect(initWithDomain(0)).toBeDefined();
-		expect(initWithDomain(255)).toBeDefined();
-		expect(() => initWithDomain(256)).toThrow();
+		expect(initWithDomain(0x01)).toBeDefined();
+		expect(initWithDomain(0x7f)).toBeDefined();
+		for (const domain of [0x00, 0x80, 0xff, 0x100]) {
+			expect(() => initWithDomain(domain)).toThrow();
+		}
 	}
 });
 

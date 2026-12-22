@@ -33,7 +33,7 @@
     "libsodium-sumo": "^0.9.0"
   },
   "devDependencies": {
-    "terser": "^5.51.2"
+    "terser": "^5.51.4"
   },
   "keywords": [
     "crypto",
