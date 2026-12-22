@@ -151,6 +151,75 @@ Example:
 
 Without this, browsers may corrupt the embedded WebAssembly binary data during HTML parsing, leading to errors like "failed to match magic number" or "HEAPU8 is undefined". Also ensure your server sends the `charset=utf-8` header.
 
+## Post-quantum cryptography
+
+The examples below work with both the standard and sumo versions.
+They assume that `sodium.ready` has been awaited.
+
+### Key exchange
+
+The `crypto_kem_*` functions let two parties agree on a shared secret.
+They use X-Wing, a hybrid of ML-KEM-768 and X25519, which remains secure as long as one of the two does.
+
+```js
+// Bob generates a key pair and shares the public key.
+const bob = sodium.crypto_kem_keypair();
+
+// Alice creates a shared secret, and sends the ciphertext to Bob.
+const { ciphertext, sharedSecret } = sodium.crypto_kem_enc(bob.publicKey);
+
+// Bob recovers the same shared secret from the ciphertext.
+const bobSharedSecret = sodium.crypto_kem_dec(ciphertext, bob.privateKey);
+
+// The shared secret can be used as a key to encrypt messages.
+const nonce = sodium.randombytes_buf(sodium.crypto_secretbox_NONCEBYTES);
+const encrypted = sodium.crypto_secretbox_easy('Hello Bob', nonce, sharedSecret);
+const decrypted = sodium.crypto_secretbox_open_easy(encrypted, nonce, bobSharedSecret);
+
+console.log(sodium.to_string(decrypted));
+```
+
+Alice must be sure that the public key really belongs to Bob, and Bob doesn't know who sent the ciphertext.
+Signatures can be used to authenticate both.
+
+If the ciphertext was modified, `crypto_kem_dec()` usually doesn't throw.
+It returns a different secret instead, and decrypting the message then fails.
+
+If you need ML-KEM-768 alone, use the `crypto_kem_mlkem768_*` functions.
+
+### Signatures
+
+The `crypto_pqsign_mldsa44_*` functions sign messages with ML-DSA-44.
+
+```js
+const { publicKey, privateKey } = sodium.crypto_pqsign_mldsa44_keypair();
+
+const message = 'message to sign';
+const signature = sodium.crypto_pqsign_mldsa44_detached(message, privateKey);
+
+if (sodium.crypto_pqsign_mldsa44_verify_detached(signature, message, publicKey)) {
+  console.log('Valid signature');
+}
+```
+
+An optional context, up to 255 bytes long, prevents a signature made for one purpose from being accepted for another:
+
+```js
+const { publicKey, privateKey } = sodium.crypto_pqsign_mldsa44_keypair();
+
+const message = 'message to sign';
+const context = 'my-app/login';
+const signature = sodium.crypto_pqsign_mldsa44_detached_ctx(message, context, privateKey);
+
+const valid = sodium.crypto_pqsign_mldsa44_verify_detached_ctx(signature, message, context, publicKey);
+console.log(valid);
+```
+
+Signatures are 2420 bytes long and public keys are 1312 bytes long, which is much larger than with Ed25519.
+
+The sumo version also includes SLH-DSA, with the same functions under the `crypto_pqsign_slhdsa_sha2128s_*` prefix.
+Its security only relies on hash functions and its public keys are 32 bytes long, but signatures are 7856 bytes long and signing is much slower.
+
 ## Additional helpers
 
 * `from_base64()`, `to_base64()` with an optional second parameter
