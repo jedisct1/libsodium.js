@@ -25,6 +25,11 @@ WRAPPER_BUILD_INPUTS := $(WRAPPER_SHARED_INPUTS) $(WRAPPER_MACROS)
 DOC_BUILD_INPUTS := $(WRAPPER_SHARED_INPUTS)
 TYPES_BUILD_INPUTS := $(WRAPPER_SHARED_INPUTS)
 
+# version.h is rewritten every time libsodium is configured, so it can't be a dependency.
+LIBSODIUM_SOURCES := $(shell find $(LIBSODIUM_DIR)/src -type f \( -name '*.[chS]' -o -name '*.am' -o -name '*.h.in' \) ! -name version.h 2>/dev/null)
+LIBSODIUM_BUILD_INPUTS := $(LIBSODIUM_DIR)/configure $(LIBSODIUM_DIR)/dist-build/emscripten.sh $(LIBSODIUM_SOURCES)
+LIBSODIUM_TEST_INPUTS := $(wildcard $(addprefix $(LIBSODIUM_DIR)/test/default/,*.c *.h *.exp *.am *.tpl *.inc))
+
 # libsodium builds reconfigure the in-tree source and must not run concurrently.
 LIBSODIUM_SERIAL_TARGETS = \
 	$(LIBSODIUM_JS_DIR)/lib/libsodium.js \
@@ -168,15 +173,15 @@ $(BUILD_DIR)/modules-sumo-esm/libsodium-sumo.mjs: $(LIBSODIUM_SUMO_ESM_FILE)
 	mkdir -p $(@D)
 	cp $(LIBSODIUM_SUMO_ESM_FILE) $(BUILD_DIR)/modules-sumo-esm/libsodium-sumo.mjs
 
-$(LIBSODIUM_DIR)/test/default/browser/sodium_core.html: $(LIBSODIUM_DIR)/configure $(LIBSODIUM_DIR)/dist-build/emscripten.sh
+$(LIBSODIUM_DIR)/test/default/browser/sodium_core.html: $(LIBSODIUM_BUILD_INPUTS) $(LIBSODIUM_TEST_INPUTS)
 	cd $(LIBSODIUM_DIR) && env CPPFLAGS="-DFAVOR_PERFORMANCE" ./dist-build/emscripten.sh --browser-tests
 	rm -f $(LIBSODIUM_DIR)/test/default/browser/*.asm.html $(LIBSODIUM_DIR)/test/default/browser/*.asm.js
 	rm -fr $(BROWSERS_TEST_DIR) && cp -R $(LIBSODIUM_DIR)/test/default/browser $(BROWSERS_TEST_DIR)
 
-$(LIBSODIUM_JS_DIR)/lib/libsodium.js: $(LIBSODIUM_DIR)/configure $(LIBSODIUM_DIR)/dist-build/emscripten.sh
+$(LIBSODIUM_JS_DIR)/lib/libsodium.js: $(LIBSODIUM_BUILD_INPUTS)
 	cd $(LIBSODIUM_DIR) && env CPPFLAGS="-DFAVOR_PERFORMANCE" ./dist-build/emscripten.sh --standard
 
-$(LIBSODIUM_JS_SUMO_DIR)/lib/libsodium.js: $(LIBSODIUM_DIR)/configure $(LIBSODIUM_DIR)/dist-build/emscripten.sh
+$(LIBSODIUM_JS_SUMO_DIR)/lib/libsodium.js: $(LIBSODIUM_BUILD_INPUTS)
 	cd $(LIBSODIUM_DIR) && env CPPFLAGS="-DFAVOR_PERFORMANCE" ./dist-build/emscripten.sh --sumo
 
 $(LIBSODIUM_DIR)/configure: $(LIBSODIUM_DIR)/configure.ac
